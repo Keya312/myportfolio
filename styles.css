@@ -833,6 +833,8 @@ button {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 15%;
+  background: linear-gradient(180deg, #f8fbff 0%, #dbeafe 100%);
 }
 
 .portrait-upload-btn {
@@ -1271,6 +1273,75 @@ button {
   color: var(--text-muted);
 }
 
+.extras-grid {
+  margin-top: 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.extra-card {
+  padding: 1.55rem 1.75rem;
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-solid);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.extra-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--blue-primary);
+}
+
+.extra-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  margin-bottom: 0.35rem;
+}
+
+.extra-card__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gradient-brand);
+}
+
+.extra-card__sub {
+  font-size: 0.87rem;
+  color: var(--text-muted);
+  margin-bottom: 0.95rem;
+}
+
+.lang-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.lang-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: var(--radius-pill);
+  background: var(--blue-soft);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.84rem;
+}
+
+.lang-pill strong {
+  color: var(--blue-primary);
+}
+
+.lang-pill small {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
 /* ==================== 6. SKILLS ==================== */
 .filter-bar {
   display: flex;
@@ -1419,6 +1490,10 @@ button {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.5rem;
+}
+
+.projects-grid--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .project-card {
@@ -2223,6 +2298,8 @@ button {
   .achievements-layout,
   .contact-grid,
   .qualification-grid,
+  .extras-grid,
+  .projects-grid--two,
   .testimonials-grid,
   .resume-sheet__cols {
     grid-template-columns: 1fr;

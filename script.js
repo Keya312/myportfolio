@@ -1,11 +1,14 @@
 /* ==========================================================================
-   ALEX RIVERA PORTFOLIO — INTERACTIVE MOTION & LOGIC
+   RUCHIT PATEL PORTFOLIO — INTERACTIVE MOTION & LOGIC
    ========================================================================== */
 
 (function () {
   'use strict';
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DEFAULT_PORTRAIT_SRC = './ruchit-patel.jpg';
+  const LOCAL_FALLBACK_SRC =
+    'file:///C:/Users/KEYA/.gemini/antigravity/brain/7cc4f091-0dbc-470b-96f5-8add284cd742/.user_uploaded/media_1796918106636_6866238d.jpg';
 
   /* -------------------- DOM REFERENCES -------------------- */
   const root = document.documentElement;
@@ -63,21 +66,23 @@
     );
 
     const transition = document.startViewTransition(update);
-    transition.ready.then(() => {
-      document.documentElement.animate(
-        {
-          clipPath: [
-            `circle(0px at ${x}px ${y}px)`,
-            `circle(${maxRadius}px at ${x}px ${y}px)`
-          ]
-        },
-        {
-          duration: 520,
-          easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
-          pseudoElement: '::view-transition-new(root)'
-        }
-      );
-    }).catch(() => {});
+    transition.ready
+      .then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${maxRadius}px at ${x}px ${y}px)`
+            ]
+          },
+          {
+            duration: 520,
+            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            pseudoElement: '::view-transition-new(root)'
+          }
+        );
+      })
+      .catch(() => {});
   }
 
   syncThemeUI(root.getAttribute('data-theme') || 'light');
@@ -127,7 +132,6 @@
     if (scrollProgress) scrollProgress.style.width = `${pct.toFixed(2)}%`;
     if (navbar) navbar.classList.toggle('is-scrolled', scrollTop > 14);
 
-    // Active Nav Highlight
     let activeId = trackedSections[0]?.id || 'home';
     const offset = window.innerHeight * 0.34;
     for (const sec of trackedSections) {
@@ -139,7 +143,6 @@
       link.classList.toggle('is-active', link.dataset.section === activeId);
     });
 
-    // Experience Timeline Rail Fill
     if (timeline && timelineFill) {
       const rect = timeline.getBoundingClientRect();
       const viewportMid = window.innerHeight * 0.65;
@@ -187,30 +190,40 @@
     });
   }
 
-  /* -------------------- 5. CUSTOM PHOTO UPLOAD (PERSISTENT) -------------------- */
+  /* -------------------- 5. PORTRAIT PHOTO & UPLOAD HANDLER -------------------- */
   const photoUploadInput = document.getElementById('photoUploadInput');
-  const customPortraitImg = document.getElementById('customPortraitImg');
-  const defaultPortraitArt = document.getElementById('defaultPortraitArt');
+  const portraitImg = document.getElementById('portraitImg');
+  const fallbackPortraitArt = document.getElementById('fallbackPortraitArt');
   const resetPhotoBtn = document.getElementById('resetPhotoBtn');
 
-  function setCustomPhoto(dataUrl) {
-    if (!customPortraitImg || !defaultPortraitArt || !resetPhotoBtn) return;
-    if (dataUrl) {
-      customPortraitImg.src = dataUrl;
-      customPortraitImg.classList.remove('is-hidden');
-      defaultPortraitArt.classList.add('is-hidden');
-      resetPhotoBtn.classList.remove('is-hidden');
-    } else {
-      customPortraitImg.removeAttribute('src');
-      customPortraitImg.classList.add('is-hidden');
-      defaultPortraitArt.classList.remove('is-hidden');
-      resetPhotoBtn.classList.add('is-hidden');
-    }
+  function showFallbackPortrait() {
+    if (portraitImg) portraitImg.classList.add('is-hidden');
+    if (fallbackPortraitArt) fallbackPortraitArt.classList.remove('is-hidden');
+  }
+
+  function showImagePortrait(src, isCustom = false) {
+    if (!portraitImg || !fallbackPortraitArt || !resetPhotoBtn) return;
+    portraitImg.src = src;
+    portraitImg.classList.remove('is-hidden');
+    fallbackPortraitArt.classList.add('is-hidden');
+    resetPhotoBtn.classList.toggle('is-hidden', !isCustom);
+  }
+
+  if (portraitImg) {
+    let triedLocalFallback = false;
+    portraitImg.addEventListener('error', () => {
+      if (!triedLocalFallback && window.location.protocol === 'file:') {
+        triedLocalFallback = true;
+        portraitImg.src = LOCAL_FALLBACK_SRC;
+        return;
+      }
+      showFallbackPortrait();
+    });
   }
 
   try {
-    const savedPhoto = localStorage.getItem('portfolio-custom-photo');
-    if (savedPhoto) setCustomPhoto(savedPhoto);
+    const savedPhoto = localStorage.getItem('ruchit-custom-photo');
+    if (savedPhoto) showImagePortrait(savedPhoto, true);
   } catch (e) {}
 
   if (photoUploadInput) {
@@ -224,11 +237,11 @@
       const reader = new FileReader();
       reader.onload = () => {
         const result = String(reader.result);
-        setCustomPhoto(result);
+        showImagePortrait(result, true);
         try {
-          localStorage.setItem('portfolio-custom-photo', result);
+          localStorage.setItem('ruchit-custom-photo', result);
         } catch (err) {
-          showToast('Photo applied (too large to persist across reloads).');
+          showToast('Photo applied for this session.');
           return;
         }
         showToast('Portrait photo updated!');
@@ -239,22 +252,22 @@
 
   if (resetPhotoBtn) {
     resetPhotoBtn.addEventListener('click', () => {
-      setCustomPhoto(null);
       try {
-        localStorage.removeItem('portfolio-custom-photo');
+        localStorage.removeItem('ruchit-custom-photo');
       } catch (e) {}
       if (photoUploadInput) photoUploadInput.value = '';
-      showToast('Restored default editorial portrait');
+      showImagePortrait(DEFAULT_PORTRAIT_SRC, false);
+      showToast("Restored Ruchit's portrait photo");
     });
   }
 
   /* -------------------- 6. TYPEWRITER ROLE ANIMATION -------------------- */
   const typedRole = document.getElementById('typedRole');
   const roles = [
-    'fluid web interfaces',
-    'scalable design systems',
-    '60fps interactive apps',
-    'accessible UI platforms'
+    'trusted automotive care',
+    'high customer satisfaction',
+    'precision engine diagnostics',
+    'goal-driven service flow'
   ];
 
   if (typedRole && !prefersReducedMotion) {
@@ -298,7 +311,6 @@
         const delay = Number(el.dataset.delay || 0);
         setTimeout(() => {
           el.classList.add('is-revealed');
-          // Trigger any skill bar inside revealed card
           const bar = el.querySelector('.skill-bar__fill');
           if (bar && bar.dataset.width) {
             bar.style.width = `${bar.dataset.width}%`;
@@ -312,7 +324,6 @@
 
   document.querySelectorAll('[data-reveal]').forEach((el) => revealObserver.observe(el));
 
-  // Stat Counters
   const counters = document.querySelectorAll('.counter');
   const counterObserver = new IntersectionObserver(
     (entries) => {
@@ -368,211 +379,126 @@
     });
   });
 
-  /* -------------------- 9. PROJECTS DATA & CASE STUDY MODAL -------------------- */
-  const projectsData = [
+  /* -------------------- 9. SERVICE HIGHLIGHTS DATA & MODAL -------------------- */
+  const highlightsData = [
     {
-      id: 'aethercloud',
-      category: 'webapp',
-      categoryLabel: 'Web App',
-      title: 'AetherCloud Telemetry',
-      shortDesc: 'Real-time cloud observability workspace streaming 50K+ metrics/sec with zero-jank Canvas charts.',
-      stack: ['React 19', 'TypeScript', 'WebSockets', 'Canvas 2D', 'Tailwind'],
+      id: 'workshop-flow',
+      category: 'operations',
+      categoryLabel: 'Workshop Flow',
+      title: 'Service Goal & Task Prioritization',
+      shortDesc: 'Streamlined daily job-card scheduling and bay coordination at Achieve Honda to meet service goals reliably.',
+      stack: ['Service Goal', 'Task Prioritization', 'Team Guidance', 'DMS Tracking'],
       metrics: [
-        { value: '60 fps', label: 'Live Stream Render' },
-        { value: '1.1s', label: 'Largest Contentful Paint' },
-        { value: '140K+', label: 'Daily Active Devs' }
+        { value: '2021–Now', label: 'Achieve Honda' },
+        { value: '100%', label: 'Goal Alignment' },
+        { value: 'On-Time', label: 'Delivery Focus' }
       ],
-      challenge: 'Legacy DOM-based SVG charts froze browser threads whenever multi-region Kubernetes telemetry spiked past 10,000 events per second.',
-      solution: 'Engineered a hybrid Web Worker ingestion buffer paired with a hardware-accelerated Canvas 2D renderer and crisp white/cobalt glassmorphism controls.',
-      liveUrl: 'https://github.com',
-      repoUrl: 'https://github.com',
+      challenge: 'Peak dealership service mornings create bottlenecks across inspection bays, parts requisitions, and customer handovers.',
+      solution: 'Implemented structured job-card prioritization, clear morning team coordination, and proactive status updates to keep service outcomes predictable.',
       artwork: `
-        <svg viewBox="0 0 480 300" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="480" height="300" fill="#EFF6FF"/>
-          <circle cx="410" cy="48" r="90" fill="#BFDBFE" fill-opacity="0.45"/>
-          <rect x="32" y="28" width="416" height="244" rx="18" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5"/>
-          <rect x="52" y="48" width="110" height="12" rx="6" fill="#1D4ED8"/>
-          <rect x="52" y="68" width="68" height="8" rx="4" fill="#93C5FD"/>
-          <rect x="356" y="48" width="72" height="24" rx="12" fill="#DBEAFE"/>
-          <rect x="52" y="98" width="116" height="62" rx="12" fill="#F8FAFC" stroke="#DBEAFE"/>
-          <rect x="182" y="98" width="116" height="62" rx="12" fill="#F8FAFC" stroke="#DBEAFE"/>
-          <rect x="312" y="98" width="116" height="62" rx="12" fill="#2563EB"/>
-          <rect x="66" y="114" width="52" height="10" rx="5" fill="#1E40AF"/>
-          <rect x="66" y="132" width="76" height="8" rx="4" fill="#CBD5E1"/>
-          <rect x="196" y="114" width="52" height="10" rx="5" fill="#0284C7"/>
-          <rect x="196" y="132" width="76" height="8" rx="4" fill="#CBD5E1"/>
-          <rect x="326" y="114" width="58" height="10" rx="5" fill="#FFFFFF"/>
-          <rect x="326" y="132" width="76" height="8" rx="4" fill="#93C5FD"/>
-          <path d="M52 242C94 218 118 228 156 196C194 164 224 212 268 184C312 156 352 178 428 142V252H52V242Z" fill="#2563EB" fill-opacity="0.14"/>
-          <path d="M52 242C94 218 118 228 156 196C194 164 224 212 268 184C312 156 352 178 428 142" stroke="#2563EB" stroke-width="3" stroke-linecap="round"/>
-          <circle cx="268" cy="184" r="5" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
-          <circle cx="428" cy="142" r="5" fill="#0EA5E9" stroke="#FFFFFF" stroke-width="2"/>
+        <svg viewBox="0 0 480 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="480" height="280" fill="#EFF6FF"/>
+          <rect x="34" y="28" width="412" height="224" rx="18" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5"/>
+          <rect x="56" y="50" width="140" height="12" rx="6" fill="#1D4ED8"/>
+          <rect x="56" y="70" width="90" height="8" rx="4" fill="#93C5FD"/>
+          <rect x="56" y="98" width="112" height="62" rx="12" fill="#F8FAFC" stroke="#DBEAFE"/>
+          <rect x="184" y="98" width="112" height="62" rx="12" fill="#F8FAFC" stroke="#DBEAFE"/>
+          <rect x="312" y="98" width="112" height="62" rx="12" fill="#2563EB"/>
+          <rect x="70" y="114" width="60" height="10" rx="5" fill="#2563EB"/>
+          <rect x="70" y="132" width="80" height="8" rx="4" fill="#CBD5E1"/>
+          <rect x="198" y="114" width="60" height="10" rx="5" fill="#0EA5E9"/>
+          <rect x="198" y="132" width="80" height="8" rx="4" fill="#CBD5E1"/>
+          <rect x="326" y="114" width="64" height="10" rx="5" fill="#FFFFFF"/>
+          <rect x="326" y="132" width="80" height="8" rx="4" fill="#93C5FD"/>
+          <path d="M56 226C106 206 140 212 184 188C228 164 268 192 316 174C364 156 392 162 424 140" stroke="#2563EB" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="316" cy="174" r="5" fill="#FFFFFF" stroke="#2563EB" stroke-width="3"/>
+          <circle cx="424" cy="140" r="5" fill="#0EA5E9" stroke="#FFFFFF" stroke-width="2"/>
         </svg>`
     },
     {
-      id: 'lumina-ui',
-      category: 'designsystem',
-      categoryLabel: 'Design System',
-      title: 'Lumina Design System',
-      shortDesc: 'Multi-brand tokenized component library (75+ accessible primitives) powering 6 enterprise web apps.',
-      stack: ['TypeScript', 'Radix UI', 'CSS Variables', 'Storybook', 'Playwright'],
+      id: 'engine-brake-qa',
+      category: 'technical',
+      categoryLabel: 'Diagnostics',
+      title: 'Engine Repair & Brake Safety Inspection',
+      shortDesc: 'Hands-on mechanical diagnostics combining I.T.I. Tarshali & Sigma University training for reliable repairs.',
+      stack: ['Engine Repair', 'Brake Inspection', 'Vehicle Maintenance', 'Quality Check'],
       metrics: [
-        { value: '75+', label: 'Accessible Components' },
-        { value: '42%', label: 'Faster UI Delivery' },
-        { value: '100%', label: 'WCAG AA Compliance' }
+        { value: '8+ Yrs', label: 'Hands-On Track' },
+        { value: 'I.T.I.', label: 'Trade Foundation' },
+        { value: 'Diploma', label: 'Automobile Engg.' }
       ],
-      challenge: 'Six product teams maintained fragmented CSS stylesheets and inconsistent keyboard navigation across modals, comboboxes, and tables.',
-      solution: 'Built a single-source Figma-to-CSS token pipeline with zero-runtime theming (Light & Dark modes) and automated visual regression tests.',
-      liveUrl: 'https://github.com',
-      repoUrl: 'https://github.com',
+      challenge: 'Customers often experience recurring engine performance dips or braking wear when root causes are missed during quick check-ins.',
+      solution: 'Applied thorough multi-point engine and brake inspection routines from intake to road-test sign-off, ensuring first-time-right repairs.',
       artwork: `
-        <svg viewBox="0 0 480 300" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="480" height="300" fill="#F0F7FF"/>
-          <rect x="44" y="34" width="184" height="232" rx="16" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5"/>
-          <rect x="252" y="34" width="184" height="108" rx="16" fill="#1E3A8A"/>
-          <rect x="252" y="158" width="184" height="108" rx="16" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5"/>
-          <circle cx="80" cy="70" r="16" fill="#2563EB"/>
-          <circle cx="122" cy="70" r="16" fill="#0EA5E9"/>
-          <circle cx="164" cy="70" r="16" fill="#DBEAFE"/>
-          <rect x="64" y="108" width="144" height="34" rx="17" fill="#2563EB"/>
-          <rect x="92" y="121" width="88" height="8" rx="4" fill="#FFFFFF"/>
-          <rect x="64" y="158" width="144" height="34" rx="10" fill="#EFF6FF" stroke="#93C5FD"/>
-          <rect x="64" y="208" width="66" height="28" rx="14" fill="#DBEAFE"/>
-          <rect x="142" y="208" width="66" height="28" rx="14" fill="#0F172A"/>
-          <rect x="274" y="56" width="86" height="12" rx="6" fill="#FFFFFF"/>
-          <rect x="274" y="80" width="136" height="8" rx="4" fill="#93C5FD"/>
-          <rect x="274" y="100" width="110" height="8" rx="4" fill="#60A5FA"/>
-          <rect x="274" y="182" width="140" height="12" rx="6" fill="#1D4ED8"/>
-          <rect x="274" y="206" width="104" height="10" rx="5" fill="#CBD5E1"/>
-          <rect x="274" y="226" width="128" height="10" rx="5" fill="#E2E8F0"/>
+        <svg viewBox="0 0 480 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="480" height="280" fill="#06122B"/>
+          <circle cx="155" cy="140" r="76" stroke="#1E3A8A" stroke-width="18"/>
+          <circle cx="155" cy="140" r="76" stroke="#38BDF8" stroke-width="18" stroke-dasharray="320 480" stroke-linecap="round"/>
+          <circle cx="155" cy="140" r="34" fill="#0F234B" stroke="#60A5FA" stroke-width="2"/>
+          <rect x="268" y="66" width="166" height="44" rx="12" fill="#0F234B" stroke="#38BDF8" stroke-width="1.5"/>
+          <rect x="284" y="82" width="96" height="10" rx="5" fill="#FFFFFF"/>
+          <rect x="268" y="124" width="166" height="44" rx="12" fill="#0F234B" stroke="#3B82F6" stroke-width="1.5"/>
+          <rect x="284" y="140" width="118" height="10" rx="5" fill="#93C5FD"/>
+          <rect x="268" y="182" width="166" height="44" rx="12" fill="#2563EB"/>
+          <rect x="284" y="198" width="84" height="10" rx="5" fill="#FFFFFF"/>
         </svg>`
     },
     {
-      id: 'synapse-ai',
-      category: 'aimotion',
-      categoryLabel: 'AI & Motion',
-      title: 'Synapse AI Studio',
-      shortDesc: 'Node-based visual AI prompt & workflow composer with live streaming diffs and spring-physics canvas.',
-      stack: ['Next.js', 'TypeScript', 'SVG Pan/Zoom', 'Streaming SSE', 'Zustand'],
+      id: 'customer-care',
+      category: 'customer',
+      categoryLabel: 'Customer Care',
+      title: 'Customer Relations & Problem Resolution',
+      shortDesc: 'Knowledgeable, friendly consultations in English, Gujarati, and Hindi turning concerns into lasting trust.',
+      stack: ['Customer Relations', 'Problem Resolution', 'Public Speaking', 'Multilingual'],
       metrics: [
-        { value: '18ms', label: 'Node Drag Latency' },
-        { value: '25K+', label: 'Workflows Created' },
-        { value: '4.9/5', label: 'Designer Rating' }
+        { value: '3', label: 'Fluency Languages' },
+        { value: 'Friendly', label: 'Service Approach' },
+        { value: 'High CSI', label: 'Satisfaction Focus' }
       ],
-      challenge: 'Developers needed an intuitive way to chain multi-step LLM prompts and inspect token streams visually without canvas lag.',
-      solution: 'Crafted an infinite pan-and-zoom SVG bezier node editor with real-time token streaming cards and dark/light adaptive syntax panes.',
-      liveUrl: 'https://github.com',
-      repoUrl: 'https://github.com',
+      challenge: 'Technical repair jargon and unexpected service findings can create stress and misunderstanding for vehicle owners.',
+      solution: 'Explained every inspection finding transparently in the customer’s preferred language with clear cost/time expectations and empathetic follow-through.',
       artwork: `
-        <svg viewBox="0 0 480 300" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="480" height="300" fill="#06122B"/>
-          <path d="M168 98C218 98 214 152 264 152" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/>
-          <path d="M168 206C218 206 214 152 264 152" stroke="#3B82F6" stroke-width="3" stroke-linecap="round"/>
-          <rect x="38" y="64" width="130" height="68" rx="14" fill="#0F234B" stroke="#38BDF8" stroke-width="1.5"/>
-          <rect x="54" y="82" width="66" height="8" rx="4" fill="#FFFFFF"/>
-          <rect x="54" y="100" width="96" height="8" rx="4" fill="#60A5FA"/>
-          <rect x="38" y="172" width="130" height="68" rx="14" fill="#0F234B" stroke="#3B82F6" stroke-width="1.5"/>
-          <rect x="54" y="190" width="76" height="8" rx="4" fill="#FFFFFF"/>
-          <rect x="54" y="208" width="88" height="8" rx="4" fill="#93C5FD"/>
-          <rect x="264" y="106" width="178" height="92" rx="16" fill="#FFFFFF"/>
-          <rect x="284" y="128" width="96" height="10" rx="5" fill="#1D4ED8"/>
-          <rect x="284" y="148" width="138" height="8" rx="4" fill="#94A3B8"/>
-          <rect x="284" y="166" width="114" height="8" rx="4" fill="#CBD5E1"/>
-          <circle cx="264" cy="152" r="6" fill="#38BDF8"/>
-          <circle cx="168" cy="98" r="5" fill="#38BDF8"/>
-          <circle cx="168" cy="206" r="5" fill="#3B82F6"/>
+        <svg viewBox="0 0 480 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="480" height="280" fill="#F0F7FF"/>
+          <rect x="44" y="42" width="230" height="104" rx="18" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5"/>
+          <circle cx="80" cy="82" r="18" fill="#2563EB"/>
+          <rect x="112" y="70" width="128" height="10" rx="5" fill="#0F172A"/>
+          <rect x="112" y="90" width="96" height="8" rx="4" fill="#94A3B8"/>
+          <rect x="64" y="114" width="180" height="10" rx="5" fill="#DBEAFE"/>
+          <rect x="206" y="138" width="230" height="104" rx="18" fill="#1E3A8A"/>
+          <rect x="230" y="166" width="142" height="10" rx="5" fill="#FFFFFF"/>
+          <rect x="230" y="186" width="176" height="8" rx="4" fill="#93C5FD"/>
+          <rect x="230" y="206" width="120" height="12" rx="6" fill="#38BDF8"/>
         </svg>`
     },
     {
-      id: 'velox-commerce',
-      category: 'webapp',
-      categoryLabel: 'Web App',
-      title: 'Velox Headless Storefront',
-      shortDesc: 'Edge-rendered luxury product configurator featuring interactive 360° view and instant cart drawer.',
-      stack: ['Next.js', 'Edge Middleware', 'GSAP', 'Stripe API', 'GraphQL'],
+      id: 'parts-docs',
+      category: 'operations',
+      categoryLabel: 'Operations',
+      title: 'Parts Ordering, Billing & Documentation',
+      shortDesc: 'Accurate parts requisition, DMS data entry, technical documentation, and transparent cash handling.',
+      stack: ['Parts Ordering', 'Technical Documentation', 'Data Entry', 'Cash Handling'],
       metrics: [
-        { value: '+31%', label: 'Checkout Conversion' },
-        { value: '99', label: 'Performance Score' },
-        { value: '85ms', label: 'Edge TTFB' }
+        { value: 'Zero-Gap', label: 'Job Card Records' },
+        { value: 'Fast', label: 'Parts Coordination' },
+        { value: 'Accurate', label: 'Billing & Cash' }
       ],
-      challenge: 'Heavy product photography and multi-step cart reloads caused high mobile drop-off during flash launches.',
-      solution: 'Implemented optimistic cart state, GPU-driven drawer transitions, and edge-cached variant prefetching.',
-      liveUrl: 'https://github.com',
-      repoUrl: 'https://github.com',
+      challenge: 'Delayed spare-part requests or incomplete job-card notes slow down technician handoffs and final customer billing.',
+      solution: 'Combined computer skills, precise data entry, and coordinated parts ordering with clear cash-handling checks for smooth deliveries.',
       artwork: `
-        <svg viewBox="0 0 480 300" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="480" height="300" fill="#EFF6FF"/>
-          <rect x="40" y="34" width="400" height="232" rx="20" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5"/>
-          <rect x="62" y="58" width="178" height="184" rx="16" fill="#DBEAFE"/>
-          <circle cx="151" cy="150" r="52" fill="#2563EB"/>
-          <circle cx="151" cy="150" r="32" fill="#FFFFFF" fill-opacity="0.25"/>
-          <rect x="264" y="68" width="144" height="14" rx="7" fill="#0F172A"/>
-          <rect x="264" y="94" width="84" height="10" rx="5" fill="#2563EB"/>
-          <rect x="264" y="122" width="144" height="8" rx="4" fill="#CBD5E1"/>
-          <rect x="264" y="138" width="122" height="8" rx="4" fill="#E2E8F0"/>
-          <circle cx="278" cy="176" r="10" fill="#2563EB"/>
-          <circle cx="308" cy="176" r="10" fill="#0EA5E9"/>
-          <circle cx="338" cy="176" r="10" fill="#0F172A"/>
-          <rect x="264" y="206" width="148" height="36" rx="18" fill="#2563EB"/>
-          <rect x="306" y="220" width="64" height="8" rx="4" fill="#FFFFFF"/>
-        </svg>`
-    },
-    {
-      id: 'pulsefin',
-      category: 'webapp',
-      categoryLabel: 'Web App',
-      title: 'PulseFin Wealth Analytics',
-      shortDesc: 'Award-winning portfolio allocation & scenario simulator built with accessible keyboard-navigable charts.',
-      stack: ['React', 'TypeScript', 'D3.js', 'TanStack Query', 'Vitest'],
-      metrics: [
-        { value: '1st', label: 'FinTech Hackathon' },
-        { value: '0ms', label: 'Filter Feedback' },
-        { value: 'AAA', label: 'Contrast & Screen Reader' }
-      ],
-      challenge: 'Financial dashboards rarely support full keyboard exploration or screen-reader narration for interactive chart series.',
-      solution: 'Paired smooth D3 spline transitions with ARIA live data-table synchronization and crisp high-contrast blue/white states.',
-      liveUrl: 'https://github.com',
-      repoUrl: 'https://github.com',
-      artwork: `
-        <svg viewBox="0 0 480 300" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="480" height="300" fill="#F4F8FF"/>
-          <rect x="36" y="34" width="408" height="232" rx="18" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5"/>
-          <rect x="62" y="182" width="32" height="58" rx="8" fill="#DBEAFE"/>
-          <rect x="110" y="148" width="32" height="92" rx="8" fill="#93C5FD"/>
-          <rect x="158" y="122" width="32" height="118" rx="8" fill="#60A5FA"/>
-          <rect x="206" y="96" width="32" height="144" rx="8" fill="#2563EB"/>
-          <rect x="254" y="76" width="32" height="164" rx="8" fill="#0EA5E9"/>
-          <circle cx="364" cy="148" r="46" stroke="#DBEAFE" stroke-width="14"/>
-          <circle cx="364" cy="148" r="46" stroke="#2563EB" stroke-width="14" stroke-dasharray="190 290" stroke-linecap="round"/>
-          <rect x="62" y="54" width="128" height="12" rx="6" fill="#0F172A"/>
-        </svg>`
-    },
-    {
-      id: 'chronos-kit',
-      category: 'aimotion',
-      categoryLabel: 'AI & Motion',
-      title: 'Chronos Motion Kit',
-      shortDesc: 'Zero-dependency 3.2KB scroll-timeline & spring physics micro-library with 2.4K+ GitHub stars.',
-      stack: ['Vanilla TS', 'IntersectionObserver', 'WAAPI', 'Rollup', 'Docs UI'],
-      metrics: [
-        { value: '3.2KB', label: 'Gzipped Bundle' },
-        { value: '2.4K+', label: 'GitHub Stars' },
-        { value: '0', label: 'Runtime Deps' }
-      ],
-      challenge: 'Teams needed buttery spring physics and reduced-motion safety without shipping 40KB+ animation bundles.',
-      solution: 'Authored a clean Web Animations API + spring solver wrapper with automatic prefers-reduced-motion fallbacks.',
-      liveUrl: 'https://github.com',
-      repoUrl: 'https://github.com',
-      artwork: `
-        <svg viewBox="0 0 480 300" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect width="480" height="300" fill="#0B1938"/>
-          <path d="M56 226C116 226 124 84 196 84C268 84 266 186 332 186C378 186 398 112 426 88" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/>
-          <path d="M56 226C136 226 172 134 248 134C324 134 352 214 426 154" stroke="#3B82F6" stroke-width="2.5" stroke-dasharray="6 6" stroke-linecap="round"/>
-          <circle cx="196" cy="84" r="9" fill="#FFFFFF" stroke="#38BDF8" stroke-width="4"/>
-          <circle cx="332" cy="186" r="9" fill="#FFFFFF" stroke="#2563EB" stroke-width="4"/>
-          <circle cx="426" cy="88" r="8" fill="#38BDF8"/>
-          <rect x="56" y="42" width="124" height="12" rx="6" fill="#FFFFFF"/>
-          <rect x="56" y="64" width="84" height="8" rx="4" fill="#60A5FA"/>
+        <svg viewBox="0 0 480 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="480" height="280" fill="#EFF6FF"/>
+          <rect x="46" y="32" width="388" height="216" rx="18" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5"/>
+          <rect x="74" y="60" width="150" height="12" rx="6" fill="#0F172A"/>
+          <rect x="74" y="92" width="332" height="32" rx="8" fill="#F8FAFC" stroke="#DBEAFE"/>
+          <rect x="90" y="104" width="124" height="8" rx="4" fill="#2563EB"/>
+          <rect x="336" y="102" width="54" height="12" rx="6" fill="#DBEAFE"/>
+          <rect x="74" y="136" width="332" height="32" rx="8" fill="#F8FAFC" stroke="#DBEAFE"/>
+          <rect x="90" y="148" width="154" height="8" rx="4" fill="#0EA5E9"/>
+          <rect x="336" y="146" width="54" height="12" rx="6" fill="#DBEAFE"/>
+          <rect x="74" y="180" width="332" height="32" rx="8" fill="#2563EB"/>
+          <rect x="90" y="192" width="138" height="8" rx="4" fill="#FFFFFF"/>
+          <rect x="336" y="190" width="54" height="12" rx="6" fill="#38BDF8"/>
         </svg>`
     }
   ];
@@ -582,27 +508,27 @@
   const projectModalBody = document.getElementById('projectModalBody');
   const closeProjectModal = document.getElementById('closeProjectModal');
 
-  function renderProjects(filter = 'all') {
+  function renderHighlights(filter = 'all') {
     if (!projectsGrid) return;
     const filtered =
-      filter === 'all' ? projectsData : projectsData.filter((p) => p.category === filter);
+      filter === 'all' ? highlightsData : highlightsData.filter((p) => p.category === filter);
 
     projectsGrid.innerHTML = filtered
       .map(
-        (proj) => `
-      <article class="project-card" tabindex="0" data-project-id="${proj.id}" aria-label="View case study for ${proj.title}">
+        (item) => `
+      <article class="project-card" tabindex="0" data-project-id="${item.id}" aria-label="View details for ${item.title}">
         <div class="project-card__thumb">
-          ${proj.artwork}
-          <span class="project-card__category">${proj.categoryLabel}</span>
+          ${item.artwork}
+          <span class="project-card__category">${item.categoryLabel}</span>
         </div>
         <div class="project-card__body">
-          <h3 class="project-card__title">${proj.title}</h3>
-          <p class="project-card__desc">${proj.shortDesc}</p>
+          <h3 class="project-card__title">${item.title}</h3>
+          <p class="project-card__desc">${item.shortDesc}</p>
           <div class="tag-row">
-            ${proj.stack.slice(0, 3).map((s) => `<span class="tag">${s}</span>`).join('')}
+            ${item.stack.slice(0, 3).map((s) => `<span class="tag">${s}</span>`).join('')}
           </div>
           <div class="project-card__footer">
-            <span>Inspect Case Study</span>
+            <span>View Details</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
               <line x1="5" y1="12" x2="19" y2="12"></line>
               <polyline points="12 5 19 12 12 19"></polyline>
@@ -614,19 +540,19 @@
       .join('');
   }
 
-  function openProjectModal(projectId) {
-    const proj = projectsData.find((p) => p.id === projectId);
-    if (!proj || !projectModal || !projectModalBody) return;
+  function openProjectModal(itemId) {
+    const item = highlightsData.find((p) => p.id === itemId);
+    if (!item || !projectModal || !projectModalBody) return;
 
     projectModalBody.innerHTML = `
-      <span class="section-eyebrow">${proj.categoryLabel}</span>
-      <h2 id="modalTitle" style="font-family: var(--font-display); font-size: 1.75rem; margin-bottom: 0.6rem;">${proj.title}</h2>
-      <p style="color: var(--text-secondary); margin-bottom: 1rem;">${proj.shortDesc}</p>
+      <span class="section-eyebrow">${item.categoryLabel}</span>
+      <h2 id="modalTitle" style="font-family: var(--font-display); font-size: 1.7rem; margin-bottom: 0.6rem;">${item.title}</h2>
+      <p style="color: var(--text-secondary); margin-bottom: 1rem;">${item.shortDesc}</p>
       <div style="border-radius: 16px; overflow: hidden; border: 1px solid var(--border-subtle); margin-bottom: 1rem;">
-        ${proj.artwork}
+        ${item.artwork}
       </div>
       <div class="modal-meta-grid">
-        ${proj.metrics
+        ${item.metrics
           .map(
             (m) => `
           <div class="modal-metric">
@@ -637,19 +563,15 @@
           .join('')}
       </div>
       <div style="margin-bottom: 1rem;">
-        <h4 style="font-family: var(--font-display); margin-bottom: 0.25rem; color: var(--blue-primary);">The Challenge</h4>
-        <p style="color: var(--text-secondary); font-size: 0.94rem;">${proj.challenge}</p>
+        <h4 style="font-family: var(--font-display); margin-bottom: 0.25rem; color: var(--blue-primary);">Context</h4>
+        <p style="color: var(--text-secondary); font-size: 0.94rem;">${item.challenge}</p>
       </div>
       <div style="margin-bottom: 1.25rem;">
-        <h4 style="font-family: var(--font-display); margin-bottom: 0.25rem; color: var(--blue-primary);">Architecture &amp; Solution</h4>
-        <p style="color: var(--text-secondary); font-size: 0.94rem;">${proj.solution}</p>
+        <h4 style="font-family: var(--font-display); margin-bottom: 0.25rem; color: var(--blue-primary);">Execution &amp; Impact</h4>
+        <p style="color: var(--text-secondary); font-size: 0.94rem;">${item.solution}</p>
       </div>
-      <div class="tag-row" style="margin-bottom: 1.4rem;">
-        ${proj.stack.map((s) => `<span class="tag">${s}</span>`).join('')}
-      </div>
-      <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
-        <a href="${proj.liveUrl}" target="_blank" rel="noopener noreferrer" class="btn btn--primary btn--sm">Live Preview</a>
-        <a href="${proj.repoUrl}" target="_blank" rel="noopener noreferrer" class="btn btn--secondary btn--sm">View Source</a>
+      <div class="tag-row">
+        ${item.stack.map((s) => `<span class="tag">${s}</span>`).join('')}
       </div>
     `;
 
@@ -666,7 +588,7 @@
     document.body.style.overflow = '';
   }
 
-  renderProjects('all');
+  renderHighlights('all');
 
   document.querySelectorAll('[data-project-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -675,7 +597,7 @@
         b.classList.toggle('is-active', active);
         b.setAttribute('aria-selected', String(active));
       });
-      renderProjects(btn.dataset.projectFilter);
+      renderHighlights(btn.dataset.projectFilter);
     });
   });
 
@@ -706,6 +628,7 @@
   const resumeModal = document.getElementById('resumeModal');
   const openResumeBtn = document.getElementById('openResumeBtn');
   const mobileResumeBtn = document.getElementById('mobileResumeBtn');
+  const contactResumeBtn = document.getElementById('contactResumeBtn');
   const closeResumeModal = document.getElementById('closeResumeModal');
   const printResumeBtn = document.getElementById('printResumeBtn');
 
@@ -719,6 +642,7 @@
 
   if (openResumeBtn) openResumeBtn.addEventListener('click', openResume);
   if (mobileResumeBtn) mobileResumeBtn.addEventListener('click', openResume);
+  if (contactResumeBtn) contactResumeBtn.addEventListener('click', openResume);
   if (closeResumeModal) closeResumeModal.addEventListener('click', closeAllModals);
   if (resumeModal) {
     resumeModal.addEventListener('click', (e) => {
@@ -737,22 +661,27 @@
 
   const commands = [
     { label: 'Go to Introduction & Photo', hint: '#home', action: () => (location.hash = '#home') },
-    { label: 'Go to Experience Timeline', hint: '#experience', action: () => (location.hash = '#experience') },
-    { label: 'Go to Qualifications & Education', hint: '#qualification', action: () => (location.hash = '#qualification') },
-    { label: 'Go to Skills & Tech Stack', hint: '#skills', action: () => (location.hash = '#skills') },
-    { label: 'Go to Featured Projects', hint: '#projects', action: () => (location.hash = '#projects') },
+    { label: 'Go to Work Experience', hint: '#experience', action: () => (location.hash = '#experience') },
+    { label: 'Go to Qualifications (ITI & Diploma)', hint: '#qualification', action: () => (location.hash = '#qualification') },
+    { label: 'Go to Skills & Competencies', hint: '#skills', action: () => (location.hash = '#skills') },
+    { label: 'Go to Service Highlights', hint: '#initiatives', action: () => (location.hash = '#initiatives') },
     { label: 'Go to Achievements & Certifications', hint: '#achievements', action: () => (location.hash = '#achievements') },
-    { label: 'Go to Contact Info', hint: '#contact', action: () => (location.hash = '#contact') },
-    { label: 'Open Interactive Resume / CV', hint: 'Modal', action: openResume },
+    { label: 'Go to Contact Info (8160576999)', hint: '#contact', action: () => (location.hash = '#contact') },
+    { label: 'Open Printable Resume / CV', hint: 'Modal', action: openResume },
     {
       label: 'Toggle Light / Dark Theme',
       hint: 'Theme',
       action: () => themeToggle && themeToggle.click()
     },
     {
-      label: 'Copy Email Address',
+      label: 'Copy Phone Number (8160576999)',
       hint: 'Clipboard',
-      action: () => copyText('alex.rivera@creativefrontend.dev')
+      action: () => copyText('8160576999')
+    },
+    {
+      label: 'Copy Email (patelruchit4430@gmail.com)',
+      hint: 'Clipboard',
+      action: () => copyText('patelruchit4430@gmail.com')
     }
   ];
 
@@ -764,7 +693,7 @@
     );
     cmdList.innerHTML = filtered
       .map(
-        (c, idx) => `
+        (c) => `
       <li>
         <button type="button" class="cmd-item" data-cmd-idx="${commands.indexOf(c)}">
           <span>${c.label}</span>
@@ -830,7 +759,7 @@
     btn.addEventListener('click', () => copyText(btn.dataset.copy || ''));
   });
 
-  let selectedTopic = 'Full-Time Role';
+  let selectedTopic = 'Career Opportunity';
   document.querySelectorAll('.topic-pill').forEach((pill) => {
     pill.addEventListener('click', () => {
       document.querySelectorAll('.topic-pill').forEach((p) => p.classList.remove('is-selected'));
@@ -845,18 +774,20 @@
     contactForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const name = document.getElementById('contactName').value.trim();
-      const email = document.getElementById('contactEmail').value.trim();
+      const contact = document.getElementById('contactEmail').value.trim();
       const message = document.getElementById('contactMessage').value.trim();
 
-      if (!name || !email || !email.includes('@') || !message) {
-        if (formFeedback) formFeedback.textContent = 'Please fill out your name, a valid email, and a brief message.';
+      if (!name || !contact || !message) {
+        if (formFeedback) {
+          formFeedback.textContent = 'Please enter your name, contact detail, and message.';
+        }
         return;
       }
 
       if (formFeedback) {
-        formFeedback.textContent = `Thanks, ${name}! Your "${selectedTopic}" inquiry has been prepared — I’ll respond within 24 hours.`;
+        formFeedback.textContent = `Thank you, ${name}! Your "${selectedTopic}" message for Ruchit Patel is ready — you can also call 8160576999 directly.`;
       }
-      showToast('Message sent successfully!');
+      showToast('Message prepared for Ruchit Patel!');
       contactForm.reset();
     });
   }
